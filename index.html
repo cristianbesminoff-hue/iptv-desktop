@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xcodes Player</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070b14'/%3E%3Crect x='6' y='6' width='52' height='52' rx='9' fill='none' stroke='%2300a8ff' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23eef4ff' font-family='Arial,sans-serif' font-size='24' font-weight='800'%3EXP%3C/text%3E%3C/svg%3E" />
   <meta name="theme-color" content="#070b14" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
@@ -229,6 +230,16 @@
 
     const enc = (v) => encodeURIComponent(v);
 
+    function safeImgUrl(url) {
+      if (!url || typeof url !== "string") return "";
+      const trimmed = url.trim();
+      if (!trimmed) return "";
+      if (location.protocol === "https:" && trimmed.toLowerCase().startsWith("http://")) {
+        return "https://" + trimmed.slice(7);
+      }
+      return trimmed;
+    }
+
     const SECTIONS = {
       live: {
         label: "TV ao vivo",
@@ -393,15 +404,22 @@
         const card = document.createElement("button");
         card.type = "button";
         card.className = "media-card";
-        const img = document.createElement("img");
-        img.loading = "lazy";
-        img.src = item[cfg.iconKey] || "";
-        img.alt = item.name || "";
-        img.onerror = () => { img.style.display = "none"; };
+
+        const imgUrl = safeImgUrl(item[cfg.iconKey]);
+        if (imgUrl) {
+          const img = document.createElement("img");
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          img.src = imgUrl;
+          img.alt = item.name || "";
+          img.onerror = () => { img.remove(); };
+          card.appendChild(img);
+        }
+
         const name = document.createElement("div");
         name.className = "media-name";
         name.textContent = item.name || "Sem título";
-        card.append(img, name);
+        card.appendChild(name);
         card.addEventListener("click", () => onSelectItem(item));
         container.appendChild(card);
       });
