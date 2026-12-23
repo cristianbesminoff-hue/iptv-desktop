@@ -1,4 +1,4 @@
-const CACHE = "erp-shell-v1";
+const CACHE = "xcodes-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
@@ -16,12 +16,9 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  if (req.url.includes("/api/") || req.url.includes("firestore.googleapis.com")) {
+  const url = new URL(e.request.url);
+  if (url.pathname.includes("player_api.php") || url.pathname.includes("/live/") || url.pathname.includes("/movie/") || url.pathname.includes("/series/")) {
     return;
   }
-  e.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
-  );
+  e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request)));
 });
